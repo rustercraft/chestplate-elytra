@@ -3,7 +3,7 @@
 <img src="images/Chestplate Elytra feature long.gif">
 <img src="images/Chestplate Elytra front.png">
 <img src="images/Chestplate Elytra back.png">
-
+<img src="images/Chestplate Elytra recipes.png">
 # Chestplate Elytra
 
 Fuse an elytra into a chestplate at the smithing table.
