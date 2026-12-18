@@ -1,6 +1,7 @@
 <img src="images/banner.gif">
 <img src="images/loaders.png">
 <img src="images/Chestplate Elytra feature long.gif">
+<img src="images/Chestplate Elytra fusion.gif
 <img src="images/Chestplate Elytra front.png">
 <img src="images/Chestplate Elytra back.png">
 <img src="images/Chestplate Elytra recipes.png">
