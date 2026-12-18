@@ -5,7 +5,9 @@
 <img src="images/Chestplate Elytra front.png">
 <img src="images/Chestplate Elytra back.png">
 <img src="images/Chestplate Elytra recipes.png">
-# Chestplate Elytra
+<img src="images/Chestplate Elytra AN front.png">
+<img src="images/Chestplate Elytra AN back.png">
+## Chestplate Elytra
 
 **Fuse your Elytra with your chestplate.** Get armor and flight in one slot, with no second item and no separate slot.
 
