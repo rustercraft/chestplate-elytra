@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "elytrachestplate:elytra_fusion_smithing_template",
+  "base": "minecraft:leather_chestplate",
+  "addition": "elytrachestplate:sky_fusion_core",
+  "result": {
+    "id": "elytrachestplate:leather_elytra_chestplate"
+  }
+}

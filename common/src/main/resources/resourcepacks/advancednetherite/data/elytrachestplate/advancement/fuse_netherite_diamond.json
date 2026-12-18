@@ -1,0 +1,36 @@
+{
+  "parent": "elytrachestplate:fuse_netherite_emerald",
+  "display": {
+    "icon": {
+      "id": "elytrachestplate:netherite_diamond_elytra_chestplate"
+    },
+    "title": {
+      "translate": "advancements.elytrachestplate.fuse_netherite_diamond.title"
+    },
+    "description": {
+      "translate": "advancements.elytrachestplate.fuse_netherite_diamond.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fused": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "elytrachestplate:modded_chestplate_fusion",
+        "ingredients": [
+          {
+            "items": [
+              "advancednetherite:netherite_diamond_chestplate"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "elytrachestplate:advancement/fuse_netherite_diamond"
+  }
+}

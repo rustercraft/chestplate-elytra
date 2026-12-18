@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "elytrachestplate:compat_list_matches_installed_mods",
+  "environment": "elytrachestplate:default",
+  "structure": "elytrachestplate:devtest/empty",
+  "max_ticks": 100,
+  "setup_ticks": 0,
+  "required": true
+}

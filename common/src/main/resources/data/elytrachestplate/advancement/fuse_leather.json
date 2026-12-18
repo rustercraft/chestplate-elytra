@@ -1,0 +1,29 @@
+{
+  "parent": "elytrachestplate:fusion_template",
+  "display": {
+    "icon": {
+      "id": "elytrachestplate:leather_elytra_chestplate"
+    },
+    "title": {
+      "translate": "advancements.elytrachestplate.fuse_leather.title"
+    },
+    "description": {
+      "translate": "advancements.elytrachestplate.fuse_leather.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fused": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "elytrachestplate:leather_elytra_chestplate_smithing"
+      }
+    }
+  },
+  "rewards": {
+    "function": "elytrachestplate:advancement/fuse_leather"
+  }
+}

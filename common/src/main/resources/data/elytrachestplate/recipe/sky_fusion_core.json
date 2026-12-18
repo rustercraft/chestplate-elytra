@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NPN",
+    "PEP",
+    "NPN"
+  ],
+  "key": {
+    "N": "minecraft:nether_star",
+    "P": "minecraft:phantom_membrane",
+    "E": "minecraft:ender_eye"
+  },
+  "result": {
+    "id": "elytrachestplate:sky_fusion_core",
+    "count": 4
+  }
+}

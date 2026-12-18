@@ -1,0 +1,132 @@
+// The NeoForge module: NeoForge-only code and resources. It compiles the common module's code into the same jar,
+// and copies the common module's resources into it, so the released jar is one complete NeoForge mod.
+plugins {
+    id 'idea'
+    id 'net.neoforged.moddev'
+}
+
+base {
+    // elytrachestplate-neoforge-1.21.11-<version>.jar
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
+}
+
+neoForge {
+    version = neo_version
+
+    runs {
+        configureEach {
+            gameDirectory = project.file('run')
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+
+        client {
+            client()
+            // The client check (devtest/ClientSelfTest) only runs when asked: gradlew :neoforge:runClient -PselfTest
+            if (project.hasProperty('selfTest')) {
+                systemProperty 'elytrachestplate.selftest', 'true'
+            }
+            // A quick look at the wings on players and armor stands (screenshots, then it closes): -PvisualCheck
+            if (project.hasProperty('visualCheck')) {
+                systemProperty 'elytrachestplate.visualcheck', 'true'
+            }
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+
+        // Automatic tests (src/main/java/.../devtest and common/src/devtest). Runs them in a test world, prints the
+        // results and closes:
+        //   gradlew :neoforge:runGameTestServer                           (only this mod)
+        //   gradlew :neoforge:runGameTestServer -PwithAdvancedNetherite   (with Advanced Netherite too)
+        //   add -PwithToolTrims to have Tool Trims installed too
+        gameTestServer {
+            type = 'gameTestServer'
+            // Since 1.21.5 tests are picked by name: only this mod's (not vanilla's own example test).
+            programArguments.addAll '--tests', "${mod_id}:*"
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            // Holds the common code too (see "Common module" below).
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    // Modrinth's download site, used ONLY to get Advanced Netherite and Tool Trims (see below).
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+dependencies {
+    // Lets the IDE see the common code; the code itself is compiled in here (see "Common module" below).
+    compileOnly project(':common')
+
+    // Advanced Netherite is OPTIONAL. compileOnly = only used to compile the compat code, never put in our jar,
+    // and the game doesn't need it.
+    compileOnly "maven.modrinth:advanced-netherite:${advancednetherite_version}"
+    // Test runs with it installed too: add -PwithAdvancedNetherite (e.g. gradlew :neoforge:runClient -PwithAdvancedNetherite).
+    if (project.hasProperty('withAdvancedNetherite')) {
+        runtimeOnly "maven.modrinth:advanced-netherite:${advancednetherite_version}"
+    }
+    // Test runs with Tool Trims too: add -PwithToolTrims. Only for testing compatibility; never put in our jar.
+    if (project.hasProperty('withToolTrims')) {
+        runtimeOnly "maven.modrinth:tool-trims:${tooltrims_version}"
+    }
+}
+
+// ---- Common module: its code is compiled together with this module's code, and its resources are copied in. ----
+tasks.named('compileJava', JavaCompile).configure {
+    source(project(':common').sourceSets.main.allSource)
+    // The loader-neutral test checks (left out of the jar below, like the rest of devtest).
+    source(project(':common').file('src/devtest/java'))
+}
+
+// Fills in the ${...} values in neoforge.mods.toml and pack.mcmeta from gradle.properties.
+tasks.named('processResources', ProcessResources).configure {
+    from project(':common').sourceSets.main.resources
+    from project(':common').file('src/devtest/resources')
+
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            neo_version: neo_version, neo_version_range: neo_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : mod_name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+
+    // The automatic tests and their test structure are only for development, not for players.
+    exclude 'com/rustercraft/elytrachestplate/devtest/**'
+    exclude 'com/rustercraft/elytrachestplate/visualcheck/**'
+    exclude 'data/elytrachestplate/structure/devtest/**'
+    exclude 'devtest_datapacks/**'
+}

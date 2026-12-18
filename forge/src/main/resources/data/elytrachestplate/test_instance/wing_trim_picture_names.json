@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "elytrachestplate:wing_trim_picture_names",
+  "environment": "elytrachestplate:default",
+  "structure": "elytrachestplate:devtest/empty",
+  "max_ticks": 100,
+  "setup_ticks": 0,
+  "required": true
+}
