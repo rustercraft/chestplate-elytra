@@ -1,6 +1,6 @@
 <img src="images/banner.gif">
 <img src="images/loaders.png">
-<img src="images/feature.gif">
+<img src="images/Chestplate Elytra feature long.gif">
 
 # Chestplate Elytra
 
