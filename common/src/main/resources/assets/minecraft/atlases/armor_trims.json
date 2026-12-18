@@ -1,0 +1,45 @@
+{
+  "sources": [
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:trims/entity/wings/coast",
+        "minecraft:trims/entity/wings/dune",
+        "minecraft:trims/entity/wings/eye",
+        "minecraft:trims/entity/wings/host",
+        "minecraft:trims/entity/wings/raiser",
+        "minecraft:trims/entity/wings/rib",
+        "minecraft:trims/entity/wings/sentry",
+        "minecraft:trims/entity/wings/shaper",
+        "minecraft:trims/entity/wings/silence",
+        "minecraft:trims/entity/wings/snout",
+        "minecraft:trims/entity/wings/spire",
+        "minecraft:trims/entity/wings/tide",
+        "minecraft:trims/entity/wings/vex",
+        "minecraft:trims/entity/wings/ward",
+        "minecraft:trims/entity/wings/wayfinder",
+        "minecraft:trims/entity/wings/wild",
+        "elytrachestplate:trims/elytra_trim_overlay"
+      ],
+      "palette_key": "minecraft:trims/color_palettes/trim_palette",
+      "permutations": {
+        "quartz": "minecraft:trims/color_palettes/quartz",
+        "iron": "minecraft:trims/color_palettes/iron",
+        "gold": "minecraft:trims/color_palettes/gold",
+        "diamond": "minecraft:trims/color_palettes/diamond",
+        "netherite": "minecraft:trims/color_palettes/netherite",
+        "redstone": "minecraft:trims/color_palettes/redstone",
+        "copper": "minecraft:trims/color_palettes/copper",
+        "emerald": "minecraft:trims/color_palettes/emerald",
+        "lapis": "minecraft:trims/color_palettes/lapis",
+        "amethyst": "minecraft:trims/color_palettes/amethyst",
+        "resin": "minecraft:trims/color_palettes/resin",
+        "iron_darker": "minecraft:trims/color_palettes/iron_darker",
+        "gold_darker": "minecraft:trims/color_palettes/gold_darker",
+        "diamond_darker": "minecraft:trims/color_palettes/diamond_darker",
+        "netherite_darker": "minecraft:trims/color_palettes/netherite_darker",
+        "copper_darker": "minecraft:trims/color_palettes/copper_darker"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+// The build plugins are declared once here (and only applied in their own modules), so Gradle loads them together.
+plugins {
+    id 'net.neoforged.moddev' version '2.0.150' apply false
+    // Loom 1.17 (the version Fabric's 26.2 post asks for). Since 26.1 Minecraft is no longer obfuscated, so this is
+    // the plain "fabric-loom" plugin: no mappings and no remapping (the "-remap" one was for 1.21.11 and older).
+    id 'net.fabricmc.fabric-loom' version '1.17.21' apply false
+    // ForgeGradle 7: the ForgeGradle for Forge 26.2 (it needs Gradle 9, like the two plugins above).
+    id 'net.minecraftforge.gradle' version '7.0.42' apply false
+}
+
+// Settings shared by every module (common, neoforge, fabric, forge). Each module has its own build.gradle for the rest.
+subprojects {
+    apply plugin: 'java'
+
+    version = mod_version
+    group = mod_group_id
+
+    // Minecraft 26.x runs on Java 25 (Mojang's version file says so), and Gradle must run on Java 25 too.
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release.set(25)
+    }
+}

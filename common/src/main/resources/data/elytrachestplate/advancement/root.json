@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "elytrachestplate:diamond_elytra_chestplate"
+    },
+    "title": {
+      "translate": "advancements.elytrachestplate.root.title"
+    },
+    "description": {
+      "translate": "advancements.elytrachestplate.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:gui/advancements/backgrounds/end"
+  },
+  "criteria": {
+    "auto": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

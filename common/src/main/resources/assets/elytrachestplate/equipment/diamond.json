@@ -1,0 +1,15 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "minecraft:diamond"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "elytrachestplate:diamond",
+        "use_player_texture": false
+      }
+    ]
+  }
+}

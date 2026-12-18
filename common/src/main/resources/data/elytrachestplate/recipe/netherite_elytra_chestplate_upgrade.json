@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "elytrachestplate:diamond_elytra_chestplate",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "elytrachestplate:netherite_elytra_chestplate"
+  }
+}

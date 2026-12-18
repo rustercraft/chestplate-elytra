@@ -1,0 +1,15 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "minecraft:netherite"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "elytrachestplate:netherite",
+        "use_player_texture": false
+      }
+    ]
+  }
+}
