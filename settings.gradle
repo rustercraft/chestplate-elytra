@@ -1,0 +1,42 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        // VanillaGradle: lets the common module compile against plain Minecraft (no loader).
+        maven {
+            name = 'Sponge'
+            url = 'https://repo.spongepowered.org/repository/maven-public/'
+        }
+    }
+}
+
+// The foojay plugin below brings Gson 2.9.1, and plugins loaded here are seen by every module. Fabric Loom needs
+// Gson 2.10 or newer (it reads Java records), so ask for 2.10.1 here: Gradle then uses it for both.
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.google.code.gson:gson:2.10.1'
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.7.0'
+}
+
+rootProject.name = 'elytrachestplate'
+
+// common = plain Minecraft code and resources shared by every loader.
+// forge  = everything that needs Forge, plus the Forge mod jar itself.
+// fabric = everything that needs Fabric, plus the Fabric mod jar itself (also used on Quilt).
+include 'common'
+include 'forge'
+include 'fabric'

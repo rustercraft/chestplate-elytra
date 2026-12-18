@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "elytrachestplate:leather_elytra_chestplate",
+    "elytrachestplate:iron_elytra_chestplate",
+    "elytrachestplate:golden_elytra_chestplate",
+    "elytrachestplate:diamond_elytra_chestplate",
+    "elytrachestplate:netherite_elytra_chestplate",
+    {
+      "id": "elytrachestplate:netherite_iron_elytra_chestplate",
+      "required": false
+    },
+    {
+      "id": "elytrachestplate:netherite_gold_elytra_chestplate",
+      "required": false
+    },
+    {
+      "id": "elytrachestplate:netherite_emerald_elytra_chestplate",
+      "required": false
+    },
+    {
+      "id": "elytrachestplate:netherite_diamond_elytra_chestplate",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "elytrachestplate:elytra_fusion_smithing_template"
+  },
+  "base": {
+    "item": "minecraft:golden_chestplate"
+  },
+  "addition": {
+    "item": "elytrachestplate:sky_fusion_core"
+  },
+  "result": {
+    "item": "elytrachestplate:golden_elytra_chestplate"
+  }
+}

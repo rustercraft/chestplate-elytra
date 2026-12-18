@@ -1,0 +1,41 @@
+{
+  "parent": "elytrachestplate:fuse_diamond",
+  "display": {
+    "icon": {
+      "item": "elytrachestplate:netherite_elytra_chestplate"
+    },
+    "title": {
+      "translate": "advancements.elytrachestplate.fuse_netherite.title"
+    },
+    "description": {
+      "translate": "advancements.elytrachestplate.fuse_netherite.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fused": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "elytrachestplate:netherite_elytra_chestplate_smithing"
+      }
+    },
+    "upgraded": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "elytrachestplate:netherite_elytra_chestplate_upgrade"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fused",
+      "upgraded"
+    ]
+  ],
+  "rewards": {
+    "function": "elytrachestplate:advancement/fuse_netherite"
+  }
+}

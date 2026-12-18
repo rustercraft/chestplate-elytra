@@ -1,0 +1,41 @@
+{
+  "parent": "elytrachestplate:fuse_netherite",
+  "display": {
+    "icon": {
+      "item": "elytrachestplate:netherite_elytra_chestplate"
+    },
+    "title": {
+      "translate": "advancements.elytrachestplate.master_of_the_skies.title"
+    },
+    "description": {
+      "translate": "advancements.elytrachestplate.master_of_the_skies.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fuse_leather": {
+      "trigger": "minecraft:impossible"
+    },
+    "fuse_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "fuse_golden": {
+      "trigger": "minecraft:impossible"
+    },
+    "fuse_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "fuse_netherite": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 500,
+    "loot": [
+      "elytrachestplate:rewards/master_of_the_skies"
+    ]
+  }
+}

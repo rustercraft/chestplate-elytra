@@ -1,0 +1,23 @@
+// The loader plugins are declared once here (and only applied in their own module), so Gradle loads them together.
+// Otherwise ForgeGradle's older libraries (Gson) clash with Fabric Loom's and Loom fails to set up Minecraft.
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)' apply false
+    id 'fabric-loom' version '1.7.4' apply false
+    id 'org.spongepowered.gradle.vanilla' version '0.2.1-SNAPSHOT' apply false
+}
+
+// Settings shared by every module (common, forge, fabric). Each module has its own build.gradle for the rest.
+subprojects {
+    apply plugin: 'java'
+
+    version = mod_version
+    group = mod_group_id
+
+    // Minecraft 1.20.1 runs on Java 17.
+    java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release.set(17)
+    }
+}

@@ -1,0 +1,133 @@
+// The Forge module: Forge-only code and resources. It compiles the common module's code into the same jar,
+// and copies the common module's resources into it, so the released jar is one complete Forge mod.
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle'
+}
+
+base {
+    archivesName = mod_id
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            mods {
+                "${mod_id}" {
+                    // Holds the common code too (see "Common module" below).
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+        }
+
+        server {
+            args '--nogui'
+        }
+
+        // Automatic tests (src/main/java/.../devtest). Runs them in a test world, prints the results and closes:
+        //   gradlew runGameTestServer                           (only this mod)
+        //   gradlew runGameTestServer -PwithAdvancedNetherite   (with Advanced Netherite too)
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+    }
+}
+
+// The client check (devtest/ClientSelfTest) only runs when asked: gradlew runClient -PselfTest
+if (project.hasProperty('selfTest')) {
+    minecraft.runs.client.property 'elytrachestplate.selftest', 'true'
+}
+
+repositories {
+    // Modrinth's download site, used ONLY to get Advanced Netherite (see below). Nothing else is asked from here.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // Lets the IDE see the common code; the code itself is compiled in here (see "Common module" below).
+    compileOnly project(':common')
+
+    // Advanced Netherite is OPTIONAL. compileOnly = only used to compile the compat code, never put in our jar,
+    // and the game doesn't need it. fg.deobf makes it readable in the dev environment.
+    compileOnly fg.deobf("maven.modrinth:advanced-netherite:${advancednetherite_version}")
+    // Test runs with it installed too: add -PwithAdvancedNetherite (e.g. gradlew runClient -PwithAdvancedNetherite).
+    if (project.hasProperty('withAdvancedNetherite')) {
+        runtimeOnly fg.deobf("maven.modrinth:advanced-netherite:${advancednetherite_version}")
+    }
+    // Test runs with Tool Trims too (a data-only mod that replaces the vanilla armor trim recipes): add -PwithToolTrims.
+    // Only for testing compatibility; never put in our jar.
+    if (project.hasProperty('withToolTrims')) {
+        runtimeOnly "maven.modrinth:tool-trims:${tooltrims_version}"
+    }
+}
+
+// ---- Common module: its code is compiled together with this module's code, and its resources are copied in. ----
+tasks.named('compileJava', JavaCompile).configure {
+    source(project(':common').sourceSets.main.allSource)
+    // The loader-neutral test checks (left out of the jar below, like the rest of devtest).
+    source(project(':common').file('src/devtest/java'))
+}
+
+// Fills in the ${...} values in mods.toml and pack.mcmeta from gradle.properties.
+tasks.named('processResources', ProcessResources).configure {
+    from project(':common').sourceSets.main.resources
+    from project(':common').file('src/devtest/resources')
+
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version, forge_version_range: forge_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : mod_name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+
+    // The automatic tests and their test structure are only for development, not for players.
+    exclude 'com/rustercraft/elytrachestplate/devtest/**'
+    exclude 'data/elytrachestplate/structures/devtest/**'
+
+    // The cape mixin in common is for Fabric (and later NeoForge); Forge still swaps the cape layer in ClientModEvents.
+    exclude 'com/rustercraft/elytrachestplate/mixin/**'
+    exclude 'elytrachestplate.mixins.json'
+
+    // Turns the dev jar into the normal jar that works in a real Minecraft install.
+    finalizedBy 'reobfJar'
+}

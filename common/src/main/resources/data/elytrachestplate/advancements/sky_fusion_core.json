@@ -1,0 +1,32 @@
+{
+  "parent": "elytrachestplate:root",
+  "display": {
+    "icon": {
+      "item": "elytrachestplate:sky_fusion_core"
+    },
+    "title": {
+      "translate": "advancements.elytrachestplate.sky_fusion_core.title"
+    },
+    "description": {
+      "translate": "advancements.elytrachestplate.sky_fusion_core.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_sky_fusion_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "elytrachestplate:sky_fusion_core"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

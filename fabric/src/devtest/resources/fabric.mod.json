@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}-devtest",
+  "version": "${mod_version}",
+  "name": "Elytra Chestplate dev tests",
+  "description": "DEVELOPMENT ONLY: the automatic game tests and the client self-test for Elytra Chestplate. Never released.",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.rustercraft.elytrachestplate.devtest.CoreGameTests",
+      "com.rustercraft.elytrachestplate.devtest.AdvancementGameTests",
+      "com.rustercraft.elytrachestplate.devtest.AdvancedNetheriteGameTests"
+    ],
+    "quilt:game_test": [
+      "com.rustercraft.elytrachestplate.devtest.quilt.CoreGameTests",
+      "com.rustercraft.elytrachestplate.devtest.quilt.AdvancementGameTests",
+      "com.rustercraft.elytrachestplate.devtest.quilt.AdvancedNetheriteGameTests"
+    ],
+    "client": ["com.rustercraft.elytrachestplate.devtest.FabricClientDevTestSetup"]
+  },
+  "depends": {
+    "${mod_id}": "${mod_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}"
+  }
+}
