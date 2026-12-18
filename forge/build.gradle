@@ -1,0 +1,126 @@
+// The Forge module: Forge-only code and resources. It compiles the common module's code into the same jar,
+// and copies the common module's resources into it, so the released jar is one complete Forge mod.
+//
+// Since 26.1 Minecraft itself is no longer obfuscated, so there are no mappings, no "reobf" step and no mixin refmap.
+// ForgeGradle 7 (the build plugin for Forge 26.3) needs Gradle 9; Minecraft 26.3 needs Java 25.
+plugins {
+    id 'idea'
+    id 'net.minecraftforge.gradle'
+}
+
+base {
+    // elytrachestplate-forge-26.3-<version>.jar
+    archivesName = "${mod_id}-forge-${minecraft_version}"
+}
+
+minecraft {
+    // No mappings line any more (Forge's 26.2 MDK has none): Minecraft uses its own names.
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.console.level', 'debug'
+            // In a real game, Forge's Mixin library reads the mixin file name from the jar manifest (see "jar" below).
+            // The dev runs use the compiled folders, not a jar, so they get it here instead.
+            args '--mixin.config', 'elytrachestplate.mixins.json', '--mixin.config', 'elytrachestplate.glide.mixins.json'
+        }
+
+        register('client') {
+            // The client check (devtest/ClientSelfTest) only runs when asked: gradlew :forge:runClient -PselfTest
+            if (project.hasProperty('selfTest')) {
+                systemProperty 'elytrachestplate.selftest', 'true'
+            }
+        }
+
+        register('server') {
+            args '--nogui'
+        }
+
+        // Automatic tests (src/main/java/.../devtest and common/src/devtest). Runs them in a test world, prints the
+        // results and closes:
+        //   gradlew :forge:runGameTestServer                    (only this mod)
+        //   gradlew :forge:runGameTestServer -PwithToolTrims    (with Tool Trims installed too)
+        // (Advanced Netherite has no Forge version for 26.3, so there is no -PwithAdvancedNetherite here.)
+        register('gameTestServer') {
+            // Since 1.21.5 tests are picked by name: only this mod's (not vanilla's own example test).
+            args '--tests', "${mod_id}:*"
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+    // Modrinth's download site, used ONLY to get Tool Trims (see below).
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+
+    // Lets the IDE see the common code; the code itself is compiled in here (see "Common module" below).
+    compileOnly project(':common')
+
+    // Test runs with Tool Trims too: add -PwithToolTrims. Only for testing compatibility; never put in our jar.
+    if (project.hasProperty('withToolTrims')) {
+        runtimeOnly "maven.modrinth:tool-trims:${tooltrims_version}"
+    }
+}
+
+// ---- Common module: its code is compiled together with this module's code, and its resources are copied in. ----
+tasks.named('compileJava', JavaCompile).configure {
+    source(project(':common').sourceSets.main.allSource)
+    // The loader-neutral test checks (left out of the jar below, like the rest of devtest).
+    source(project(':common').file('src/devtest/java'))
+}
+
+// Fills in the ${...} values in mods.toml and pack.mcmeta from gradle.properties.
+tasks.named('processResources', ProcessResources).configure {
+    from project(':common').sourceSets.main.resources
+    from project(':common').file('src/devtest/resources')
+
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version, forge_version_range: forge_version_range,
+            forge_loader_version_range: forge_loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : mod_name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                // The shared mixins (in common), and the gliding one (not used on NeoForge). This line is how Forge's
+                // Mixin library finds them in a real game.
+                'MixinConfigs'            : 'elytrachestplate.mixins.json,elytrachestplate.glide.mixins.json'
+        ])
+    }
+
+    // The automatic tests and their test structure are only for development, not for players.
+    exclude 'com/rustercraft/elytrachestplate/devtest/**'
+    exclude 'data/elytrachestplate/structure/devtest/**'
+    exclude 'data/elytrachestplate/test_instance/**'
+    exclude 'data/elytrachestplate/test_environment/**'
+    exclude 'devtest_datapacks/**'
+}

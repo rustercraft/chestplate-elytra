@@ -1,0 +1,36 @@
+{
+  "parent": "elytrachestplate:fuse_netherite",
+  "display": {
+    "icon": {
+      "id": "elytrachestplate:netherite_iron_elytra_chestplate"
+    },
+    "title": {
+      "translate": "advancements.elytrachestplate.fuse_netherite_iron.title"
+    },
+    "description": {
+      "translate": "advancements.elytrachestplate.fuse_netherite_iron.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fused": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "elytrachestplate:modded_chestplate_fusion",
+        "ingredients": [
+          {
+            "items": [
+              "advancednetherite:netherite_iron_chestplate"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "elytrachestplate:advancement/fuse_netherite_iron"
+  }
+}

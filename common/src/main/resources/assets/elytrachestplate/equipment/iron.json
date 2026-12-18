@@ -1,0 +1,23 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "minecraft:iron"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "elytrachestplate:iron",
+        "use_player_texture": false
+      }
+    ]
+  },
+  "trim_overrides": [
+    {
+      "palette": "minecraft:trim/iron_darker",
+      "when": {
+        "material": "minecraft:iron"
+      }
+    }
+  ]
+}

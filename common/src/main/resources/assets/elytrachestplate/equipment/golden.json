@@ -1,0 +1,23 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "minecraft:gold"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "elytrachestplate:golden",
+        "use_player_texture": false
+      }
+    ]
+  },
+  "trim_overrides": [
+    {
+      "palette": "minecraft:trim/gold_darker",
+      "when": {
+        "material": "minecraft:gold"
+      }
+    }
+  ]
+}

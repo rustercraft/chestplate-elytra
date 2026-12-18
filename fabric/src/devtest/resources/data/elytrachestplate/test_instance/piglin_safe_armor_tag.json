@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "elytrachestplate:piglin_safe_armor_tag",
+  "environment": "elytrachestplate:default",
+  "structure": "elytrachestplate:devtest/empty",
+  "max_ticks": 100,
+  "setup_ticks": 0,
+  "required": true
+}

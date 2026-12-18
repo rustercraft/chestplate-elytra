@@ -1,0 +1,147 @@
+// The Fabric module: Fabric-only code and resources. It compiles the common module's code into the same jar and copies
+// the common module's resources into it, so the released jar is one complete Fabric mod. The same jar runs on Quilt.
+//
+// Development tests live in a separate source set (src/devtest) that is a small extra mod, "elytrachestplate-devtest".
+// It is only on the classpath of the test runs below, never in the released jar.
+// Minecraft 26.2 and newer: Loom 1.17 as the plain "fabric-loom" plugin (Minecraft is no longer obfuscated since 26.1, so there
+// are no mappings and nothing is remapped), and Fabric API's game test module.
+//   gradlew :fabric:runGametest                          automatic game tests (closes by itself)
+//   gradlew :fabric:runClient -PselfTest                 client self-test (closes by itself)
+//   add -PwithAdvancedNetherite and/or -PwithToolTrims to either, like on NeoForge.
+plugins {
+    id 'idea'
+    id 'net.fabricmc.fabric-loom'
+}
+
+base {
+    archivesName = "${mod_id}-fabric-${minecraft_version}"
+}
+
+repositories {
+    // Modrinth's download site, used ONLY to get Advanced Netherite and Tool Trims for compiling and test runs.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+sourceSets {
+    devtest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+        // The loader-neutral test checks and the test structure, shared with NeoForge.
+        java.srcDir project(':common').file('src/devtest/java')
+        resources.srcDir project(':common').file('src/devtest/resources')
+    }
+}
+
+dependencies {
+    // Mojang's own names (no mappings needed since 26.1).
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Lets the IDE see the common code; the code itself is compiled in here (see "Common module" below).
+    compileOnly project(':common')
+
+    // Advanced Netherite is OPTIONAL: only used to compile the compat code, never put in our jar.
+    compileOnly "maven.modrinth:advanced-netherite:${advancednetherite_fabric_version}"
+    if (project.hasProperty('withAdvancedNetherite')) {
+        runtimeOnly "maven.modrinth:advanced-netherite:${advancednetherite_fabric_version}"
+    }
+    // Tool Trims (a data-only mod): only for test runs with -PwithToolTrims.
+    if (project.hasProperty('withToolTrims')) {
+        runtimeOnly "maven.modrinth:tool-trims:${tooltrims_version}"
+    }
+}
+
+loom {
+    // Which output folders belong to which mod in the development runs.
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}-devtest" {
+            sourceSet sourceSets.devtest
+        }
+    }
+
+    runs {
+        client {
+            client()
+            runDir 'run'
+            source sourceSets.devtest
+            if (project.hasProperty('selfTest')) {
+                vmArg '-Delytrachestplate.selftest=true'
+            }
+        }
+        server {
+            server()
+            runDir 'run/server'
+            source sourceSets.devtest
+        }
+        // Automatic game tests: starts a test server, runs every test, writes the results and closes.
+        gametest {
+            server()
+            name 'Game Test'
+            runDir 'run/gametest'
+            source sourceSets.devtest
+            vmArg '-Dfabric-api.gametest'
+            // Only this mod's tests (like --tests elytrachestplate:* on NeoForge), not vanilla's minecraft:always_pass.
+            vmArg "-Dfabric-api.gametest.filter=${mod_id}:*"
+            vmArg "-Dfabric-api.gametest.report-file=${project.file('run/gametest/results.xml')}"
+        }
+    }
+}
+
+// ---- Common module: its code is compiled together with this module's code, and its resources are copied in. ----
+tasks.named('compileJava', JavaCompile).configure {
+    source(project(':common').sourceSets.main.allSource)
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    from project(':common').sourceSets.main.resources
+
+    var replaceProperties = [
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description, minecraft_version: minecraft_version,
+            fabric_loader_range: fabric_loader_range,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['fabric.mod.json', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+    // Mixins: since 26.1 a real Fabric/Quilt game uses Mojang's names too, so nothing is renamed and there is no
+    // "refmap" (tools/check_fabric_mixin_names.py is only for the 1.21.x jars).
+}
+
+tasks.named('processDevtestResources', ProcessResources).configure {
+    var replaceProperties = [mod_id: mod_id, mod_version: mod_version, minecraft_version: minecraft_version]
+    inputs.properties replaceProperties
+    filesMatching('fabric.mod.json') {
+        expand replaceProperties
+    }
+    // The test data pack (fake trims from "another mod"): Fabric only loads a mod's built-in packs from
+    // resourcepacks/[name], so it is copied there (FabricDevTestSetup switches it on). The original folder is left out.
+    exclude 'devtest_datapacks/**'
+    from(project(':common').file('src/devtest/resources/devtest_datapacks/othermod_trims')) {
+        into 'resourcepacks/devtest_othermod_trims'
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${mod_id}" }
+    }
+}
+
+// ---- The dev-test mod as a real jar, to run the same tests on Quilt or a normal Fabric install. ----
+// Since 26.1 nothing is remapped, so it is a plain jar: gradlew :fabric:devtestJar
+tasks.register('devtestJar', Jar) {
+    from sourceSets.devtest.output
+    archiveClassifier = 'devtest'
+}

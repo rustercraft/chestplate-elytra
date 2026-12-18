@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Elytra Chestplate: advancements without Advanced Netherite (only switched on when it is not installed)",
+    "min_format": [
+      94,
+      1
+    ],
+    "max_format": [
+      94,
+      1
+    ]
+  }
+}
