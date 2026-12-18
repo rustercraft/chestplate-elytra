@@ -1,0 +1,35 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        // ModDevGradle: the NeoForge build plugin (also used by the common module, in "plain Minecraft" mode).
+        maven {
+            name = 'NeoForged'
+            url = 'https://maven.neoforged.net/releases'
+        }
+        // ForgeGradle: the Forge build plugin.
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+        // Fabric Loom: the Fabric build plugin.
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'elytrachestplate'
+
+// common   = plain Minecraft code and resources shared by every loader.
+// neoforge = everything that needs NeoForge, plus the NeoForge mod jar itself.
+// fabric   = everything that needs Fabric, plus the Fabric mod jar itself (the same jar runs on Quilt).
+// forge    = everything that needs Forge, plus the Forge mod jar itself.
+include 'common'
+include 'neoforge'
+include 'fabric'
+include 'forge'

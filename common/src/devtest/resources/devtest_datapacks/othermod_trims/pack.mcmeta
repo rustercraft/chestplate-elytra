@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "DEVELOPMENT ONLY: a pretend other mod's trim pattern (no wing picture) and trim material (no colors for the wing pictures), to test the wing trim fallbacks",
+    "min_format": [94, 1],
+    "max_format": [94, 1]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "elytrachestplate:item/leather_elytra_chestplate"
+  }
+}

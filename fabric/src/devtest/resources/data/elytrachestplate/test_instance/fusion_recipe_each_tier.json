@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "elytrachestplate:fusion_recipe_each_tier",
+  "environment": "elytrachestplate:default",
+  "structure": "elytrachestplate:devtest/empty",
+  "max_ticks": 100,
+  "setup_ticks": 0,
+  "required": true
+}
