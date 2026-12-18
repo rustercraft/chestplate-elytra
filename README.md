@@ -1,3 +1,7 @@
+<img src="images/banner.gif">
+<img src="images/loaders.png">
+<img src="images/feature.gif">
+
 # Chestplate Elytra
 
 Fuse an elytra into a chestplate at the smithing table.
