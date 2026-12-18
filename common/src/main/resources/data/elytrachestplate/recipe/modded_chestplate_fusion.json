@@ -1,0 +1,9 @@
+{
+  "type": "elytrachestplate:chestplate_fusion",
+  "template": {
+    "item": "elytrachestplate:elytra_fusion_smithing_template"
+  },
+  "addition": {
+    "item": "elytrachestplate:sky_fusion_core"
+  }
+}

@@ -1,0 +1,144 @@
+// The Forge module: Forge-only code and resources. It compiles the common module's code into the same jar,
+// and copies the common module's resources into it, so the released jar is one complete Forge mod.
+//
+// Forge 1.21.1 runs with Mojang's names, like NeoForge, so there is no "reobf" step and no mixin refmap.
+plugins {
+    id 'idea'
+    id 'net.minecraftforge.gradle'
+}
+
+base {
+    // elytrachestplate-forge-1.21.1-<version>.jar
+    archivesName = "${mod_id}-forge-${minecraft_version}"
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    // The jar already uses the names the game runs with (see the top of this file).
+    reobf = false
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            // Only this mod's tests run (Forge filters them by the start of their batch name).
+            property 'forge.enabledGameTestNamespaces', mod_id
+            // In a real game, Forge's Mixin library reads the mixin file name from the jar manifest (see "jar" below).
+            // The dev runs use the compiled folders, not a jar, so they get it here instead.
+            args '--mixin.config', 'elytrachestplate.mixins.json'
+
+            mods {
+                "${mod_id}" {
+                    // Holds the common code too (see "Common module" below).
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+        }
+
+        server {
+            args '--nogui'
+        }
+
+        // Automatic tests (src/main/java/.../devtest and common/src/devtest). Runs them in a test world, prints the
+        // results and closes:
+        //   gradlew :forge:runGameTestServer                           (only this mod)
+        //   gradlew :forge:runGameTestServer -PwithAdvancedNetherite   (with Advanced Netherite too)
+        gameTestServer {
+        }
+    }
+}
+
+// The client check (devtest/ClientSelfTest) only runs when asked: gradlew :forge:runClient -PselfTest
+if (project.hasProperty('selfTest')) {
+    minecraft.runs.client.property 'elytrachestplate.selftest', 'true'
+}
+
+repositories {
+    // Modrinth's download site, used ONLY to get Advanced Netherite and Tool Trims (see below).
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // Lets the IDE see the common code; the code itself is compiled in here (see "Common module" below).
+    compileOnly project(':common')
+
+    // Advanced Netherite is OPTIONAL. compileOnly = only used to compile the compat code, never put in our jar,
+    // and the game doesn't need it. (Its Forge jar already uses Mojang's names, so it needs no remapping.)
+    compileOnly "maven.modrinth:advanced-netherite:${advancednetherite_forge_version}"
+    // Test runs with it installed too: add -PwithAdvancedNetherite (e.g. gradlew :forge:runClient -PwithAdvancedNetherite).
+    if (project.hasProperty('withAdvancedNetherite')) {
+        runtimeOnly "maven.modrinth:advanced-netherite:${advancednetherite_forge_version}"
+    }
+    // Test runs with Tool Trims too: add -PwithToolTrims. Only for testing compatibility; never put in our jar.
+    if (project.hasProperty('withToolTrims')) {
+        runtimeOnly "maven.modrinth:tool-trims:${tooltrims_version}"
+    }
+}
+
+// ---- Common module: its code is compiled together with this module's code, and its resources are copied in. ----
+tasks.named('compileJava', JavaCompile).configure {
+    source(project(':common').sourceSets.main.allSource)
+    // The loader-neutral test checks (left out of the jar below, like the rest of devtest).
+    source(project(':common').file('src/devtest/java'))
+}
+
+// Fills in the ${...} values in mods.toml and pack.mcmeta from gradle.properties.
+tasks.named('processResources', ProcessResources).configure {
+    from project(':common').sourceSets.main.resources
+    from project(':common').file('src/devtest/resources')
+
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version, forge_version_range: forge_version_range,
+            forge_loader_version_range: forge_loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : mod_name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                // The cape mixin (shared, in common). This line is how Forge's Mixin library finds it in a real game.
+                'MixinConfigs'            : 'elytrachestplate.mixins.json'
+        ])
+    }
+
+    // The automatic tests and their test structure are only for development, not for players.
+    exclude 'com/rustercraft/elytrachestplate/devtest/**'
+    exclude 'data/elytrachestplate/structure/devtest/**'
+}
+
+// Forge finds the mod in the dev runs by its classes and resources, so they must be in one folder
+// (the same trick as Forge's own example project).
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}

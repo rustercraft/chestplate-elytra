@@ -1,0 +1,24 @@
+// The build plugins are declared once here (and only applied in their own modules), so Gradle loads them together.
+plugins {
+    id 'net.neoforged.moddev' version '2.0.150' apply false
+    id 'fabric-loom' version '1.7.4' apply false
+    // ForgeGradle 6: the last ForgeGradle that runs on Gradle 8 (ForgeGradle 7 needs Gradle 9, which Loom 1.7 can't use).
+    // Forge's own 1.21.1 example project used it until Forge 52.1.13.
+    id 'net.minecraftforge.gradle' version '6.0.54' apply false
+}
+
+// Settings shared by every module (common, neoforge, fabric, forge). Each module has its own build.gradle for the rest.
+subprojects {
+    apply plugin: 'java'
+
+    version = mod_version
+    group = mod_group_id
+
+    // Minecraft 1.21.1 runs on Java 21.
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release.set(21)
+    }
+}

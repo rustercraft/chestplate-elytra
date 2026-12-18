@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="${forge_loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
+logoFile="elytrachestplate.png"
+
+# The cape mixin (shared with the other loaders, in common) is NOT listed here: Forge doesn't read [[mixins]] (that is
+# NeoForge only). Forge's Mixin library finds it through the "MixinConfigs" line of the jar manifest (see build.gradle).
+
+[[dependencies.${mod_id}]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Optional: Advanced Netherite. Not needed to run. If it is installed, this mod loads after it,
+# so its chestplates already exist when the elytra versions are made.
+[[dependencies.${mod_id}]]
+    modId="advancednetherite"
+    mandatory=false
+    versionRange="[2.3.1,)"
+    ordering="AFTER"
+    side="BOTH"

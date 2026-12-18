@@ -1,0 +1,17 @@
+# Text files: always stored with LF line endings, whatever the computer.
+* text=auto eol=lf
+
+# Windows scripts need CRLF line endings to run correctly.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never change their bytes (no line ending fixes, no text diffs).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.jar binary
+*.zip binary
+*.nbt binary
+*.ogg binary

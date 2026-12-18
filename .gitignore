@@ -1,0 +1,63 @@
+# Gradle: build output and caches
+build/
+.gradle/
+out/
+bin/
+classes/
+
+# Minecraft dev runs (the test game folders made by runClient / runServer / runGameTest)
+run/
+runs/
+run-data/
+
+# Logs and crash reports
+logs/
+crash-reports/
+*.log
+*.log.gz
+hs_err_pid*
+replay_pid*
+
+# Built mods and zipped copies of the project
+*.jar
+*.zip
+
+# ...but keep the Gradle wrapper jar (it lets anyone build without installing Gradle)
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse
+.classpath
+.project
+.settings/
+.metadata/
+
+# VS Code
+.vscode/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Advanced Netherite compatibility textures: kept on the author's PC, never uploaded.
+# (1.20.1 and 1.21.1 layout)
+/common/src/main/resources/assets/elytrachestplate/textures/entity/elytra_chestplate/netherite_diamond.png
+/common/src/main/resources/assets/elytrachestplate/textures/entity/elytra_chestplate/netherite_emerald.png
+/common/src/main/resources/assets/elytrachestplate/textures/entity/elytra_chestplate/netherite_gold.png
+/common/src/main/resources/assets/elytrachestplate/textures/entity/elytra_chestplate/netherite_iron.png
+# (1.21.11 and 26.x layout)
+/common/src/main/resources/assets/elytrachestplate/textures/entity/equipment/wings/netherite_diamond.png
+/common/src/main/resources/assets/elytrachestplate/textures/entity/equipment/wings/netherite_emerald.png
+/common/src/main/resources/assets/elytrachestplate/textures/entity/equipment/wings/netherite_gold.png
+/common/src/main/resources/assets/elytrachestplate/textures/entity/equipment/wings/netherite_iron.png
+# (item icons, all versions)
+/common/src/main/resources/assets/elytrachestplate/textures/item/netherite_diamond_elytra_chestplate.png
+/common/src/main/resources/assets/elytrachestplate/textures/item/netherite_emerald_elytra_chestplate.png
+/common/src/main/resources/assets/elytrachestplate/textures/item/netherite_gold_elytra_chestplate.png
+/common/src/main/resources/assets/elytrachestplate/textures/item/netherite_iron_elytra_chestplate.png

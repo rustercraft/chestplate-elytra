@@ -1,0 +1,154 @@
+// The Fabric module: Fabric-only code and resources. It compiles the common module's code into the same jar and copies
+// the common module's resources into it, so the released jar is one complete Fabric mod. The same jar runs on Quilt.
+//
+// Development tests live in a separate source set (src/devtest) that is a small extra mod, "elytrachestplate-devtest".
+// It is only on the classpath of the test runs below, never in the released jar.
+//   gradlew :fabric:runGametest                          automatic game tests (closes by itself)
+//   gradlew :fabric:runClient -PselfTest                 client self-test (closes by itself)
+//   add -PwithAdvancedNetherite and/or -PwithToolTrims to either, like on NeoForge.
+plugins {
+    id 'idea'
+    id 'fabric-loom'
+}
+
+base {
+    archivesName = "${mod_id}-fabric-${minecraft_version}"
+}
+
+repositories {
+    // Modrinth's download site, used ONLY to get Advanced Netherite and Tool Trims for compiling and test runs.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+sourceSets {
+    devtest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+        // The loader-neutral test checks and the test structure, shared with NeoForge.
+        java.srcDir project(':common').file('src/devtest/java')
+        resources.srcDir project(':common').file('src/devtest/resources')
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    // Mojang's names, the same as the common and forge modules use.
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Lets the IDE see the common code; the code itself is compiled in here (see "Common module" below).
+    compileOnly project(':common')
+
+    // Advanced Netherite is OPTIONAL: only used to compile the compat code, never put in our jar.
+    modCompileOnly "maven.modrinth:advanced-netherite:${advancednetherite_fabric_version}"
+    if (project.hasProperty('withAdvancedNetherite')) {
+        modRuntimeOnly "maven.modrinth:advanced-netherite:${advancednetherite_fabric_version}"
+    }
+    // Tool Trims (a data-only mod): only for test runs with -PwithToolTrims.
+    if (project.hasProperty('withToolTrims')) {
+        modRuntimeOnly "maven.modrinth:tool-trims:${tooltrims_version}"
+    }
+}
+
+loom {
+    mixin {
+        defaultRefmapName = "${mod_id}.refmap.json"
+    }
+
+    // Which output folders belong to which mod in the development runs.
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}-devtest" {
+            sourceSet sourceSets.devtest
+        }
+    }
+
+    runs {
+        client {
+            client()
+            runDir 'run'
+            source sourceSets.devtest
+            if (project.hasProperty('selfTest')) {
+                vmArg '-Delytrachestplate.selftest=true'
+            }
+        }
+        server {
+            server()
+            runDir 'run/server'
+            source sourceSets.devtest
+        }
+        // Automatic game tests: starts a test server, runs every test, writes the results and closes.
+        gametest {
+            server()
+            name 'Game Test'
+            runDir 'run/gametest'
+            source sourceSets.devtest
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.file('run/gametest/results.xml')}"
+        }
+    }
+}
+
+// ---- Common module: its code is compiled together with this module's code, and its resources are copied in. ----
+tasks.named('compileJava', JavaCompile).configure {
+    source(project(':common').sourceSets.main.allSource)
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    from project(':common').sourceSets.main.resources
+
+    var replaceProperties = [
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description, minecraft_version: minecraft_version,
+            fabric_loader_range: fabric_loader_range,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['fabric.mod.json', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+    // The shared mixin file (common) has no "refmap" line, because NeoForge runs with Mojang's names and needs none.
+    // A real Fabric/Quilt game uses other names, so the Fabric jar's copy points the mixin at Loom's name map.
+    inputs.property('mixinRefmap', "${mod_id}.refmap.json")
+    filesMatching('elytrachestplate.mixins.json') {
+        filter { String line -> line.contains('"compatibilityLevel"') ? '  "refmap": "' + "${mod_id}.refmap.json" + '",\n' + line : line }
+    }
+}
+
+tasks.named('processDevtestResources', ProcessResources).configure {
+    var replaceProperties = [mod_id: mod_id, mod_version: mod_version, minecraft_version: minecraft_version]
+    inputs.properties replaceProperties
+    filesMatching('fabric.mod.json') {
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${mod_id}" }
+    }
+}
+
+// ---- The dev-test mod as a real (remapped) jar, to run the same tests on Quilt or a normal Fabric install. ----
+tasks.register('devtestJar', Jar) {
+    from sourceSets.devtest.output
+    archiveClassifier = 'devtest-dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+tasks.register('remapDevtestJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn 'devtestJar'
+    inputFile = tasks.named('devtestJar', Jar).flatMap { it.archiveFile }
+    archiveClassifier = 'devtest'
+    addNestedDependencies = false
+    classpath.from(sourceSets.main.output.classesDirs)
+}
